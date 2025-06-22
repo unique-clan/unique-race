@@ -205,7 +205,9 @@ int str_time(int64_t centisecs, ETimeFormat format, char *buffer, int buffer_siz
 {
 	dbg_assert(buffer_size > 0, "Invalid buffer size: %d", buffer_size);
 
-	const int sec = 100;
+	int sec = 100;
+	if(format >= ETimeFormat::HOURS_MILISECS)
+		sec *= 10;
 	const int min = 60 * sec;
 	const int hour = 60 * min;
 	const int day = 24 * hour;
@@ -240,6 +242,18 @@ int str_time(int64_t centisecs, ETimeFormat format, char *buffer, int buffer_siz
 		[[fallthrough]];
 	case ETimeFormat::SECS_CENTISECS:
 		return str_format(buffer, buffer_size, "%02" PRId64 ".%02" PRId64, (centisecs % min) / sec, centisecs % sec);
+	case ETimeFormat::HOURS_MILISECS: // calling them centisecs is just wrong here
+		if(centisecs >= hour)
+			return str_format(buffer, buffer_size, "%02" PRId64 ":%02" PRId64 ":%02" PRId64 ".%03" PRId64, centisecs / hour,
+				(centisecs % hour) / min, (centisecs % min) / sec, centisecs % sec);
+		[[fallthrough]];
+	case ETimeFormat::MINS_MILISECS:
+		if(centisecs >= min)
+			return str_format(buffer, buffer_size, "%02" PRId64 ":%02" PRId64 ".%03" PRId64, centisecs / min,
+				(centisecs % min) / sec, centisecs % sec);
+		[[fallthrough]];
+	case ETimeFormat::SECS_MILISECS:
+		return str_format(buffer, buffer_size, "%02" PRId64 ".%03" PRId64, (centisecs % min) / sec, centisecs % sec);
 	default:
 		dbg_assert_failed("Invalid time format: %d", (int)format);
 	}
@@ -247,5 +261,7 @@ int str_time(int64_t centisecs, ETimeFormat format, char *buffer, int buffer_siz
 
 int str_time_float(float secs, ETimeFormat format, char *buffer, int buffer_size)
 {
+	if(format >= ETimeFormat::HOURS_MILISECS)
+		return str_time(time_milliseconds_from_seconds(secs), format, buffer, buffer_size);
 	return str_time(time_even_centiseconds_from_seconds(secs), format, buffer, buffer_size);
 }

@@ -178,15 +178,15 @@ endif()
 set(OpenGL_GL_PREFERENCE LEGACY)
 
 # Set the default build type to Release
-if(NOT(CMAKE_BUILD_TYPE))
-  if(NOT(DEV))
+if(NOT (CMAKE_BUILD_TYPE))
+  if(NOT (DEV))
     set(CMAKE_BUILD_TYPE Release)
   else()
     set(CMAKE_BUILD_TYPE Debug)
   endif()
 endif()
 
-if(NOT(CMAKE_BUILD_TYPE MATCHES "^(Release|Debug|RelWithDebInfo|MinSizeRel)$"))
+if(NOT (CMAKE_BUILD_TYPE MATCHES "^(Release|Debug|RelWithDebInfo|MinSizeRel)$"))
   message(WARNING "Unknown CMAKE_BUILD_TYPE, should be one of Release, Debug, RelWithDebInfo or MinSizeRel")
 endif()
 
@@ -550,7 +550,7 @@ function(set_extra_dirs_include VARIABLE NAME LIBRARY)
   if(IS_BUNDLED)
     set(TMP_TARGET_OS ${TARGET_OS})
     if(TARGET_OS STREQUAL "emscripten")
-     set(TMP_TARGET_OS webasm)
+      set(TMP_TARGET_OS webasm)
     endif()
     set("HINTS_${VARIABLE}_INCLUDEDIR" "ddnet-libs/${NAME}/include" "ddnet-libs/${NAME}/include/${TMP_TARGET_OS}" PARENT_SCOPE)
   endif()
@@ -727,28 +727,28 @@ endif()
 if(NOT(CURL_FOUND) AND NOT TARGET_OS STREQUAL "emscripten")
   message(SEND_ERROR "You must install Curl to compile ${CMAKE_PROJECT_NAME}")
 endif()
-if(NOT(Python3_FOUND))
+if(NOT (Python3_FOUND))
   message(SEND_ERROR "You must install Python to compile ${CMAKE_PROJECT_NAME}")
 endif()
-if(NOT(RUST_FOUND))
+if(NOT (RUST_FOUND))
   message(SEND_ERROR "You must install Rust and Cargo to compile ${CMAKE_PROJECT_NAME}")
 endif()
-if(NOT(SQLite3_FOUND))
+if(NOT (SQLite3_FOUND))
   message(SEND_ERROR "You must install SQLite3 to compile ${CMAKE_PROJECT_NAME}")
 endif()
 
-if(MYSQL AND NOT(MYSQL_FOUND))
+if(MYSQL AND NOT (MYSQL_FOUND))
   message(SEND_ERROR "You must install MySQL to compile the ${CMAKE_PROJECT_NAME} server with MySQL support")
 endif()
 
-if(WEBSOCKETS AND NOT(WEBSOCKETS_FOUND))
+if(WEBSOCKETS AND NOT (WEBSOCKETS_FOUND))
   message(SEND_ERROR "You must install libwebsockets to compile the ${CMAKE_PROJECT_NAME} server with websocket support")
 endif()
 
-if(UPNP AND NOT(MINIUPNPC_FOUND))
+if(UPNP AND NOT (MINIUPNPC_FOUND))
   message(SEND_ERROR "You must install miniupnpc to compile the ${CMAKE_PROJECT_NAME} server with UPnP support")
 endif()
-if(DISCORD AND NOT(DISCORDSDK_FOUND))
+if(DISCORD AND NOT (DISCORDSDK_FOUND))
   message(SEND_ERROR "You must install the Discord SDK to compile the ${CMAKE_PROJECT_NAME} client with Discord support")
 endif()
 if(DISCORD_DYNAMIC)
@@ -762,25 +762,25 @@ endif()
 if((CLIENT OR TOOLS) AND NOT(PNG_FOUND))
   message(SEND_ERROR "You must install libpng to compile ${CMAKE_PROJECT_NAME}")
 endif()
-if(CLIENT AND NOT(FREETYPE_FOUND))
+if(CLIENT AND NOT (FREETYPE_FOUND))
   message(SEND_ERROR "You must install Freetype to compile the ${CMAKE_PROJECT_NAME} client")
 endif()
-if(CLIENT AND NOT(OGG_FOUND))
+if(CLIENT AND NOT (OGG_FOUND))
   message(SEND_ERROR "You must install Ogg to compile the ${CMAKE_PROJECT_NAME} client")
 endif()
-if(CLIENT AND NOT(OPUS_FOUND))
+if(CLIENT AND NOT (OPUS_FOUND))
   message(SEND_ERROR "You must install Opus to compile the ${CMAKE_PROJECT_NAME} client")
 endif()
-if(CLIENT AND NOT(OPUSFILE_FOUND))
+if(CLIENT AND NOT (OPUSFILE_FOUND))
   message(SEND_ERROR "You must install Opusfile to compile the ${CMAKE_PROJECT_NAME} client")
 endif()
-if(CLIENT AND NOT(SDL2_FOUND))
+if(CLIENT AND NOT (SDL2_FOUND))
   message(SEND_ERROR "You must install SDL2 to compile the ${CMAKE_PROJECT_NAME} client")
 endif()
 if(TARGET_OS STREQUAL "android" AND NOT(CRYPTO_FOUND))
   message(SEND_ERROR "You must install BoringSSL to compile ${CMAKE_PROJECT_NAME} for Android")
 endif()
-if(NOT(GTEST_FOUND))
+if(NOT (GTEST_FOUND))
   if(DOWNLOAD_GTEST)
     if(GIT_FOUND)
       message(STATUS "Automatically downloading GTest to be able to run tests")
@@ -793,7 +793,7 @@ if(NOT(GTEST_FOUND))
   endif()
 endif()
 
-if(CLIENT AND VULKAN AND NOT(VULKAN_FOUND))
+if(CLIENT AND VULKAN AND NOT (VULKAN_FOUND))
   message(SEND_ERROR "You must install Vulkan libraries to compile the ${CMAKE_PROJECT_NAME} client")
 endif()
 
@@ -875,18 +875,18 @@ elseif(TARGET_OS STREQUAL "ios")
   set(PLATFORM_LIBS)
   set(PLATFORM_CLIENT_INCLUDE_DIRS)
 elseif(TARGET_OS STREQUAL "haiku")
-    set(PLATFORM_CLIENT)
-    find_package(OpenGL)
-    set(PLATFORM_LIBS GL network)
-    set(PLATFORM_CLIENT_LIBS ${OPENGL_gl_LIBRARY})
-    set(PLATFORM_CLIENT_INCLUDE_DIRS ${OPENGL_INCLUDE_DIR})
+  set(PLATFORM_CLIENT)
+  find_package(OpenGL)
+  set(PLATFORM_LIBS GL network)
+  set(PLATFORM_CLIENT_LIBS ${OPENGL_gl_LIBRARY})
+  set(PLATFORM_CLIENT_INCLUDE_DIRS ${OPENGL_INCLUDE_DIR})
 elseif(TARGET_OS STREQUAL "android")
-    set(PLATFORM_CLIENT
-      src/android/android_main.cpp
-    )
-    set(PLATFORM_LIBS ${TW_ANDROID_LIBS})
-    set(PLATFORM_CLIENT_LIBS ${TW_ANDROID_LIBS_CLIENT})
-    set(PLATFORM_CLIENT_INCLUDE_DIRS)
+  set(PLATFORM_CLIENT
+    src/android/android_main.cpp
+  )
+  set(PLATFORM_LIBS ${TW_ANDROID_LIBS})
+  set(PLATFORM_CLIENT_LIBS ${TW_ANDROID_LIBS_CLIENT})
+  set(PLATFORM_CLIENT_INCLUDE_DIRS)
 elseif(TARGET_OS STREQUAL "emscripten")
   find_package(OpenGL)
   set(PLATFORM_CLIENT_LIBS GL)
@@ -1143,11 +1143,11 @@ if(CMAKE_OSX_ARCHITECTURES AND TARGET_OS STREQUAL "mac")
 endif()
 
 set(RUST_SRC
-      ${RUST_BASE}
-      ${RUST_ENGINE_INTERFACE}
-      ${RUST_ENGINE_SHARED}
-      Cargo.toml
-      Cargo.lock
+  ${RUST_BASE}
+  ${RUST_ENGINE_INTERFACE}
+  ${RUST_ENGINE_SHARED}
+  Cargo.toml
+  Cargo.lock
 )
 set(RUST_TARGETS engine_shared)
 if(NOT CMAKE_OSX_ARCHITECTURES OR TARGET_OS STREQUAL "ios")
@@ -2120,7 +2120,7 @@ file(COPY ${COPY_DIRS} DESTINATION .)
 function(generate_source output_file script_parameter)
   add_custom_command(OUTPUT ${output_file}
     COMMAND ${Python3_EXECUTABLE} datasrc/compile.py ${script_parameter}
-      > "${PROJECT_BINARY_DIR}/${output_file}"
+    > "${PROJECT_BINARY_DIR}/${output_file}"
     DEPENDS
       # tidy-alphabetical-start
       datasrc/compile.py
@@ -2135,7 +2135,7 @@ endfunction()
 function(generate_source7 output_file script_parameter)
   add_custom_command(OUTPUT ${output_file}
     COMMAND ${Python3_EXECUTABLE} -m datasrc.seven.compile ${script_parameter}
-      > "${PROJECT_BINARY_DIR}/${output_file}"
+    > "${PROJECT_BINARY_DIR}/${output_file}"
     DEPENDS
       # tidy-alphabetical-start
       datasrc/seven/compile.py
@@ -2150,7 +2150,7 @@ endfunction()
 function(generate_maps output_file script_parameter)
   add_custom_command(OUTPUT ${output_file}
     COMMAND ${Python3_EXECUTABLE} datasrc/crosscompile.py ${script_parameter}
-      > "${PROJECT_BINARY_DIR}/${output_file}"
+    > "${PROJECT_BINARY_DIR}/${output_file}"
     DEPENDS
       # tidy-alphabetical-start
       datasrc/compile.py
@@ -2183,12 +2183,12 @@ if(NOT PROJECT_GIT_DIR_ERROR)
 endif()
 add_custom_command(OUTPUT ${PROJECT_BINARY_DIR}/src/generated/git_revision.cpp
   COMMAND ${Python3_EXECUTABLE}
-    scripts/git_revision.py
-    > ${PROJECT_BINARY_DIR}/src/generated/git_revision.cpp
+  scripts/git_revision.py
+  > ${PROJECT_BINARY_DIR}/src/generated/git_revision.cpp
   WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
   DEPENDS
-    ${GIT_REVISION_EXTRA_DEPS}
-    scripts/git_revision.py
+  ${GIT_REVISION_EXTRA_DEPS}
+  scripts/git_revision.py
 )
 # tidy-alphabetical-start
 generate_source("src/generated/client_data.cpp" "client_content_source")
@@ -2216,7 +2216,7 @@ add_custom_command(OUTPUT "src/generated/wordlist.h"
   COMMAND ${Python3_EXECUTABLE} scripts/wordlist.py > ${PROJECT_BINARY_DIR}/src/generated/wordlist.h
   WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
   DEPENDS
-    scripts/wordlist.py
+  scripts/wordlist.py
 )
 
 add_custom_target(generate_protocol
@@ -3028,7 +3028,7 @@ if(CLIENT)
     add_dependencies(game-client build_vulkan_shaders)
   endif()
   set_property(TARGET game-client
-      PROPERTY OUTPUT_NAME ${CLIENT_EXECUTABLE}
+    PROPERTY OUTPUT_NAME ${CLIENT_EXECUTABLE}
   )
   target_link_libraries(game-client ${LIBS_CLIENT})
 
@@ -3163,6 +3163,8 @@ if(SERVER)
     entities/plasma.h
     entities/projectile.cpp
     entities/projectile.h
+    entities/snapping_flag.cpp
+    entities/snapping_flag.h
     entity.cpp
     entity.h
     eventhandler.cpp
@@ -3175,6 +3177,8 @@ if(SERVER)
     gamemodes/ddnet.h
     gamemodes/mod.cpp
     gamemodes/mod.h
+    gamemodes/unique.cpp
+    gamemodes/unique.h
     gameworld.cpp
     gameworld.h
     interactions.cpp
@@ -3242,7 +3246,7 @@ if(SERVER)
   add_dependencies(game-server-without-main generate_protocol)
   # tidy-alphabetical-end
   set_property(TARGET game-server-without-main
-      PROPERTY OUTPUT_NAME ${SERVER_EXECUTABLE}
+    PROPERTY OUTPUT_NAME ${SERVER_EXECUTABLE}
   )
   target_link_libraries(game-server-without-main ${LIBS_SERVER})
   list(APPEND TARGETS_OWN game-server-without-main)
@@ -3277,7 +3281,7 @@ if(SERVER)
     )
   endif()
   set_property(TARGET game-server
-      PROPERTY OUTPUT_NAME ${SERVER_EXECUTABLE}
+    PROPERTY OUTPUT_NAME ${SERVER_EXECUTABLE}
   )
   target_link_libraries(game-server ${LIBS_SERVER})
   list(APPEND TARGETS_OWN game-server)
@@ -3287,7 +3291,7 @@ if(SERVER)
     set(SERVER_LAUNCHER_SRC src/macos/server.mm)
     add_executable(game-server-launcher ${SERVER_LAUNCHER_SRC})
     set_property(TARGET game-server-launcher
-        PROPERTY OUTPUT_NAME ${SERVER_EXECUTABLE}-Launcher
+      PROPERTY OUTPUT_NAME ${SERVER_EXECUTABLE}-Launcher
     )
     target_link_libraries(game-server-launcher ${COCOA})
     list(APPEND TARGETS_OWN game-server-launcher)
@@ -3436,16 +3440,16 @@ file(WRITE ${PROJECT_BINARY_DIR}/checksummed_files.txt ${CHECKSUM_SRC_FILE})
 
 add_custom_command(OUTPUT ${PROJECT_BINARY_DIR}/src/generated/checksum.cpp
   COMMAND ${Python3_EXECUTABLE}
-    scripts/checksum.py
-    ${PROJECT_BINARY_DIR}/checksummed_files.txt
-    ${PROJECT_BINARY_DIR}/checksummed_extra.txt
-    > ${PROJECT_BINARY_DIR}/src/generated/checksum.cpp
+  scripts/checksum.py
+  ${PROJECT_BINARY_DIR}/checksummed_files.txt
+  ${PROJECT_BINARY_DIR}/checksummed_extra.txt
+  > ${PROJECT_BINARY_DIR}/src/generated/checksum.cpp
   WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
   DEPENDS
-    ${CHECKSUM_SRC}
-    ${PROJECT_BINARY_DIR}/checksummed_files.txt
-    ${PROJECT_BINARY_DIR}/checksummed_extra.txt
-    scripts/checksum.py
+  ${CHECKSUM_SRC}
+  ${PROJECT_BINARY_DIR}/checksummed_files.txt
+  ${PROJECT_BINARY_DIR}/checksummed_extra.txt
+  scripts/checksum.py
 )
 
 ########################################################################
@@ -3693,7 +3697,7 @@ set(CPACK_SYSTEM_NAME ${CMAKE_SYSTEM_NAME})
 
 if(TARGET_OS AND TARGET_BITS)
   if(TARGET_OS STREQUAL "windows")
-    if (TARGET_CPU_ARCHITECTURE STREQUAL "arm64")
+    if(TARGET_CPU_ARCHITECTURE STREQUAL "arm64")
       set(CPACK_SYSTEM_NAME "win-arm64")
     else()
       set(CPACK_SYSTEM_NAME "win${TARGET_BITS}")

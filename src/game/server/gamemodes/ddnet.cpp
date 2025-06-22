@@ -33,7 +33,7 @@ CScore *CGameControllerDDNet::Score()
 	return GameServer()->Score();
 }
 
-void CGameControllerDDNet::HandleCharacterTiles(CCharacter *pChr, int MapIndex)
+void CGameControllerDDNet::HandleCharacterTiles(CCharacter *pChr, int MapIndex, float FractionOfTick)
 {
 	CPlayer *pPlayer = pChr->GetPlayer();
 	const int ClientId = pPlayer->GetCid();

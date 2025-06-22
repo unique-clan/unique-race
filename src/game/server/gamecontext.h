@@ -622,6 +622,14 @@ private:
 	static void ConVoteUnmuteIp(IConsole::IResult *pResult, void *pUserData);
 	static void ConVoteMutes(IConsole::IResult *pResult, void *pUserData);
 
+	// Unique
+	static void ConShowFlag(IConsole::IResult *pResult, void *pUserData);
+	static void ConRed(IConsole::IResult *pResult, void *pUserData);
+	static void ConBlue(IConsole::IResult *pResult, void *pUserData);
+
+	static void ConMappoints(IConsole::IResult *pResult, void *pUserData);
+	int CalculateMappoints(int ClientId, int *ScorePercentage);
+
 	void Whisper(int ClientId, char *pStr);
 	int WhisperRecordFlag(int ClientId) const;
 	void WhisperId(int ClientId, int VictimId, const char *pMessage);
@@ -680,6 +688,9 @@ public:
 	void SendStartMessages(int ClientId);
 
 	void ResetTuning();
+
+	// Unique
+	bool IsUniqueRace() const;
 };
 
 static inline bool CheckClientId(int ClientId)
