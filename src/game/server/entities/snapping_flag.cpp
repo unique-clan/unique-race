@@ -19,11 +19,10 @@ void CSnappingFlag::Snap()
 		if(!m_SnapId.has_value())
 			return;
 	}
-	if(!m_pServer->SnapNewItem(NETOBJTYPE_FLAG, m_SnapId.value(), m_pFlag, sizeof(CNetObj_Flag)))
+	CNetObj_Flag Flag = {};
+	Flag.m_X = (int)m_Pos.x;
+	Flag.m_Y = (int)m_Pos.y;
+	Flag.m_Team = TEAM_RED;
+	if(!m_pServer->SnapNewItem(NETOBJTYPE_FLAG, m_SnapId.value(), &Flag, sizeof(Flag)))
 		return;
-	if(!m_pFlag)
-		return;
-	m_pFlag->m_X = (int)m_Pos.x;
-	m_pFlag->m_Y = (int)m_Pos.y;
-	m_pFlag->m_Team = TEAM_RED;
 }

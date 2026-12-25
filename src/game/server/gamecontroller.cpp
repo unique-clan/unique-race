@@ -863,14 +863,12 @@ int IGameController::SnapRecordFlag(int SnappingClient)
 	if(pRecordFlagCarrier->GetCid() == SnappingClient && !pRecordFlagCarrier->m_ShowOthers && pRecordFlagCarrier->IsPaused() && pRecordFlagCarrier->SpectatorId() != SPEC_FREEVIEW)
 		return FLAG_MISSING;
 
-	CNetObj_Flag *pFlag = nullptr;
-	if(!Server()->SnapNewItem(NETOBJTYPE_FLAG, TEAM_BLUE, pFlag, sizeof(CNetObj_Flag)))
+	CNetObj_Flag Flag = {};
+	Flag.m_X = (int)m_pRecordFlagChar->m_Pos.x;
+	Flag.m_Y = (int)m_pRecordFlagChar->m_Pos.y;
+	Flag.m_Team = TEAM_BLUE;
+	if(!Server()->SnapNewItem(NETOBJTYPE_FLAG, TEAM_BLUE, &Flag, sizeof(Flag)))
 		return FLAG_MISSING;
-	if(!pFlag)
-		return FLAG_MISSING;
-	pFlag->m_X = (int)m_pRecordFlagChar->m_Pos.x;
-	pFlag->m_Y = (int)m_pRecordFlagChar->m_Pos.y;
-	pFlag->m_Team = TEAM_BLUE;
 
 	return pRecordFlagCarrier->GetCid();
 }
@@ -926,23 +924,20 @@ void IGameController::SnapFlags(int SnappingClient)
 {
 	if(Server()->IsSixup(SnappingClient))
 	{
-		protocol7::CNetObj_GameDataFlag GameDataFlag;
-		if(!Server()->SnapNewItem<protocol7::CNetObj_GameDataFlag>(0, GameDataFlag))
-			return;
-
+		protocol7::CNetObj_GameDataFlag GameDataFlag = {};
 		GameDataFlag.m_FlagCarrierBlue = SnapRecordFlag(SnappingClient);
 		GameDataFlag.m_FlagCarrierRed = SnapFastcapFlag(SnappingClient);
+		if(!Server()->SnapNewItem<protocol7::CNetObj_GameDataFlag>(0, GameDataFlag))
+			return;
 	}
 	else
 	{
-		CNetObj_GameData *pGameDataObj = nullptr;
-		if(!Server()->SnapNewItem(NETOBJTYPE_GAMEDATA, 0, pGameDataObj, sizeof(CNetObj_GameData)))
+		CNetObj_GameData GameDataObj = {};
+		GameDataObj.m_FlagCarrierRed = SnapFastcapFlag(SnappingClient);
+		GameDataObj.m_FlagCarrierBlue = SnapRecordFlag(SnappingClient);
+		GameDataObj.m_TeamscoreRed = 0;
+		GameDataObj.m_TeamscoreBlue = 0;
+		if(!Server()->SnapNewItem(NETOBJTYPE_GAMEDATA, 0, &GameDataObj, sizeof(GameDataObj)))
 			return;
-		if(!pGameDataObj)
-			return;
-		pGameDataObj->m_TeamscoreRed = 0;
-		pGameDataObj->m_TeamscoreBlue = 0;
-		pGameDataObj->m_FlagCarrierRed = SnapFastcapFlag(SnappingClient);
-		pGameDataObj->m_FlagCarrierBlue = SnapRecordFlag(SnappingClient);
 	}
 }

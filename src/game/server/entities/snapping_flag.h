@@ -17,7 +17,6 @@ public:
 
 private:
 	IServer *m_pServer;
-	CNetObj_Flag *m_pFlag;
 };
 
 #endif
