@@ -1411,6 +1411,79 @@ bool CScoreWorker::ShowPoints(IDbConnection *pSqlServer, const ISqlData *pGameDa
 	return true;
 }
 
+bool CScoreWorker::ShowMappoints(IDbConnection *pSqlServer, const ISqlData *pGameData, char *pError, int ErrorSize)
+{
+	const auto *pData = dynamic_cast<const CSqlPlayerRequest *>(pGameData);
+	auto *pResult = dynamic_cast<CScorePlayerResult *>(pGameData->m_pResult.get());
+	auto *paMessages = pResult->m_Data.m_aaMessages;
+
+	char aBuf[512];
+	str_format(aBuf, sizeof(aBuf),
+		"SELECT MIN(Time), "
+		"  (SELECT MIN(Time) FROM %s_race WHERE Map = ?), "
+		"  (SELECT Server FROM %s_maps WHERE Map = ?) "
+		"FROM %s_race WHERE Map = ? AND Name = ?",
+		pSqlServer->GetPrefix(), pSqlServer->GetPrefix(), pSqlServer->GetPrefix());
+	if(!pSqlServer->PrepareStatement(aBuf, pError, ErrorSize))
+	{
+		return false;
+	}
+	pSqlServer->BindString(1, pData->m_aMap);
+	pSqlServer->BindString(2, pData->m_aMap);
+	pSqlServer->BindString(3, pData->m_aMap);
+	pSqlServer->BindString(4, pData->m_aName);
+
+	bool End;
+	if(!pSqlServer->Step(&End, pError, ErrorSize))
+	{
+		return false;
+	}
+	if(End || pSqlServer->IsNull(1) || pSqlServer->IsNull(2))
+	{
+		str_format(paMessages[0], sizeof(paMessages[0]), "%s has no score on this map", pData->m_aName);
+		return true;
+	}
+
+	const float PlayerTime = pSqlServer->GetFloat(1);
+	const float BestTime = pSqlServer->GetFloat(2);
+	char aMapType[16] = "";
+	if(!pSqlServer->IsNull(3))
+		pSqlServer->GetString(3, aMapType, sizeof(aMapType));
+
+	// Same values as in CGameContext::CalculateMappoints
+	double MapModifier;
+	if(str_comp(aMapType, "Short") == 0 || str_comp(aMapType, "Fastcap") == 0)
+		MapModifier = 5.0;
+	else if(str_comp(aMapType, "Middle") == 0)
+		MapModifier = 3.5;
+	else if(str_comp(aMapType, "Long Easy") == 0)
+		MapModifier = 2.0;
+	else if(str_comp(aMapType, "Long Advanced") == 0)
+		MapModifier = 1.0;
+	else if(str_comp(aMapType, "Long Hard") == 0)
+		MapModifier = 0.03;
+	else
+	{
+		str_copy(paMessages[0], "The database returned an invalid map type, please contact an administrator.", sizeof(paMessages[0]));
+		return true;
+	}
+
+	const float Ratio = PlayerTime / BestTime;
+	const int SlowerPercentage = (int)((Ratio - 1.0f) * 100);
+	const int Points = (int)(100.0 * std::exp(MapModifier * (Ratio - 1.0) * -1.0));
+	if(PlayerTime <= BestTime)
+	{
+		str_format(paMessages[0], sizeof(paMessages[0]),
+			"%s holds the map record, Points %d", pData->m_aName, Points);
+	}
+	else
+	{
+		str_format(paMessages[0], sizeof(paMessages[0]),
+			"%s is %d%% slower than map record, Points: %d", pData->m_aName, SlowerPercentage, Points);
+	}
+	return true;
+}
+
 bool CScoreWorker::ShowTopPoints(IDbConnection *pSqlServer, const ISqlData *pGameData, char *pError, int ErrorSize)
 {
 	const auto *pData = dynamic_cast<const CSqlPlayerRequest *>(pGameData);

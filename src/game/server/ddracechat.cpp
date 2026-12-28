@@ -2524,7 +2524,7 @@ void CGameContext::ConProtectedKill(IConsole::IResult *pResult, void *pUserData)
 void CGameContext::ConPoints(IConsole::IResult *pResult, void *pUserData)
 {
 	CGameContext *pSelf = (CGameContext *)pUserData;
-	if(pSelf->IsUniqueRace())
+	if(pSelf->IsUniqueRace() && pResult->NumArguments() == 0)
 	{
 		CGameContext::ConMappoints(pResult, pUserData);
 	}
@@ -2564,10 +2564,7 @@ void CGameContext::ConMappoints(IConsole::IResult *pResult, void *pUserData)
 
 	if(pResult->NumArguments() > 0)
 	{
-		pSelf->Console()->Print(
-			IConsole::OUTPUT_LEVEL_STANDARD,
-			"chatresp",
-			"Showing mappoints for others is not implemented.");
+		pSelf->Score()->ShowMappoints(pResult->m_ClientId, pResult->GetString(0));
 		return;
 	}
 	else
@@ -2611,7 +2608,10 @@ void CGameContext::ConMappoints(IConsole::IResult *pResult, void *pUserData)
 			return;
 		}
 
-		str_format(aBuf, sizeof(aBuf), "%s is %d%% slower than map record, Points: %d", pSelf->Server()->ClientName(pResult->m_ClientId), SlowerPercentage, Score);
+		if(pSelf->Score()->PlayerData(pResult->m_ClientId)->m_BestTime <= pSelf->m_pController->m_CurrentRecord)
+			str_format(aBuf, sizeof(aBuf), "%s holds the map record, Points %d", pSelf->Server()->ClientName(pResult->m_ClientId), Score);
+		else
+			str_format(aBuf, sizeof(aBuf), "%s is %d%% slower than map record, Points: %d", pSelf->Server()->ClientName(pResult->m_ClientId), SlowerPercentage, Score);
 		pSelf->Console()->Print(IConsole::OUTPUT_LEVEL_STANDARD, "chatresp", aBuf);
 	}
 }

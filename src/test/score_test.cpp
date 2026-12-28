@@ -539,6 +539,78 @@ TEST_P(Points, EqualPoints)
 	ExpectLines(m_pPlayerResult, {"1. nameless tee Points: 3, requested by brainless tee"}, true);
 }
 
+struct Mappoints : public SingleScore
+{
+	Mappoints()
+	{
+		InsertFinish("slow tee", 150.0f);
+		InsertFinish("slow tee", 170.0f);
+	}
+
+	void InsertFinish(const char *pName, float Time)
+	{
+		ASSERT_TRUE(m_pConn->PrepareStatement("INSERT INTO record_race(Map, Name, Time, Server) VALUES (?, ?, ?, ?)", m_aError, sizeof(m_aError))) << m_aError;
+		m_pConn->BindString(1, "Kobra 3");
+		m_pConn->BindString(2, pName);
+		m_pConn->BindFloat(3, Time);
+		m_pConn->BindString(4, "USA");
+		int NumInserted = 0;
+		ASSERT_TRUE(m_pConn->ExecuteUpdate(&NumInserted, m_aError, sizeof(m_aError))) << m_aError;
+		ASSERT_EQ(NumInserted, 1);
+	}
+
+	void SetMapType(const char *pMapType)
+	{
+		ASSERT_TRUE(m_pConn->PrepareStatement("UPDATE record_maps SET Server = ? WHERE Map = ?", m_aError, sizeof(m_aError))) << m_aError;
+		m_pConn->BindString(1, pMapType);
+		m_pConn->BindString(2, "Kobra 3");
+		int NumUpdated = 0;
+		ASSERT_TRUE(m_pConn->ExecuteUpdate(&NumUpdated, m_aError, sizeof(m_aError))) << m_aError;
+		ASSERT_EQ(NumUpdated, 1);
+	}
+
+	void ExpectMappoints(const char *pName, const char *pLine)
+	{
+		str_copy(m_PlayerRequest.m_aName, pName, sizeof(m_PlayerRequest.m_aName));
+		ASSERT_TRUE(CScoreWorker::ShowMappoints(m_pConn, &m_PlayerRequest, m_aError, sizeof(m_aError))) << m_aError;
+		ExpectLines(m_pPlayerResult, {pLine});
+	}
+};
+
+TEST_P(Mappoints, RecordHolder)
+{
+	SetMapType("Short");
+	ExpectMappoints("nameless tee", "nameless tee holds the map record, Points 100");
+}
+
+TEST_P(Mappoints, SlightlySlowerPlayer)
+{
+	SetMapType("Short");
+	InsertFinish("close tee", 100.1f);
+	ExpectMappoints("close tee", "close tee is 0% slower than map record, Points: 99");
+}
+
+TEST_P(Mappoints, SlowerPlayer)
+{
+	SetMapType("Short");
+	ExpectMappoints("slow tee", "slow tee is 50% slower than map record, Points: 8");
+	SetMapType("Middle");
+	ExpectMappoints("slow tee", "slow tee is 50% slower than map record, Points: 17");
+	SetMapType("Long Hard");
+	ExpectMappoints("slow tee", "slow tee is 50% slower than map record, Points: 98");
+}
+
+TEST_P(Mappoints, NoFinish)
+{
+	SetMapType("Short");
+	ExpectMappoints("foo", "foo has no score on this map");
+}
+
+TEST_P(Mappoints, InvalidMapType)
+{
+	ExpectMappoints("slow tee", "The database returned an invalid map type, please contact an administrator.");
+}
+
 TEST_P(Points, EqualPointsTop)
 {
 	m_pConn->AddPoints("nameless tee", 2, m_aError, sizeof(m_aError));
@@ -662,4 +734,5 @@ INSTANTIATE(TeamScore);
 INSTANTIATE(MapInfo);
 INSTANTIATE(MapVote);
 INSTANTIATE(Points);
+INSTANTIATE(Mappoints);
 INSTANTIATE(RandomMap);
