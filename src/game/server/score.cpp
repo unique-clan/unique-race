@@ -274,6 +274,13 @@ void CScore::ShowPoints(int ClientId, const char *pName)
 	ExecPlayerThread(CScoreWorker::ShowPoints, "show points", ClientId, pName, 0, m_pGameServer->IsUniqueRace());
 }
 
+void CScore::ShowMappoints(int ClientId, const char *pName)
+{
+	if(RateLimitPlayer(ClientId))
+		return;
+	ExecPlayerThread(CScoreWorker::ShowMappoints, "show mappoints", ClientId, pName, 0, m_pGameServer->IsUniqueRace());
+}
+
 void CScore::ShowTopPoints(int ClientId, int Offset)
 {
 	if(RateLimitPlayer(ClientId))
